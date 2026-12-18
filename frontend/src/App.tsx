@@ -99,8 +99,8 @@ export function App() {
           const tl = gsap.timeline({
             scrollTrigger: {
               trigger: '#about',
-              start: isTouchOrSmall ? 'top 85%' : 'top bottom',
-              end: isTouchOrSmall ? 'top 38%' : 'top 45%',
+              start: isTouchOrSmall ? 'top 92%' : 'top bottom',
+              end: isTouchOrSmall ? 'top 42%' : 'top 45%',
               scrub: 0.5,
             },
           });
@@ -135,8 +135,8 @@ export function App() {
                 opacity: 1,
                 scrollTrigger: {
                   trigger: '#about',
-                  start: isTouchOrSmall ? 'top 52%' : 'top 60%',
-                  end: isTouchOrSmall ? 'top 38%' : 'top 45%',
+                  start: isTouchOrSmall ? 'top 58%' : 'top 60%',
+                  end: isTouchOrSmall ? 'top 42%' : 'top 45%',
                   scrub: 0.5,
                 },
               }

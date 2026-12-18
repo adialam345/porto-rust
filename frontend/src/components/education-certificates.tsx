@@ -199,7 +199,7 @@ export function EducationCertificates({
     const cardTitleEls = sectionRef.current.querySelectorAll('.edu-card-title')
     const skillTags = sectionRef.current.querySelectorAll('.skill-tag')
 
-    const revealThreshold = isMobileOrTouch ? 0.7 : 1.05
+    const revealThreshold = isMobileOrTouch ? 0.82 : 1.05
     const revealVisibleNow = (el: Element | null) =>
       Boolean(el && el.getBoundingClientRect().top < window.innerHeight * revealThreshold)
 
@@ -225,7 +225,7 @@ export function EducationCertificates({
             ease: 'power3.out',
             scrollTrigger: {
               trigger: sectionRef.current,
-              start: 'top 70%',
+              start: 'top 82%',
               once: true,
             },
           }
@@ -244,7 +244,7 @@ export function EducationCertificates({
               y: 0,
               duration: 0.35,
               ease: 'power3.out',
-              scrollTrigger: { trigger: el, start: 'top 72%', once: true },
+              scrollTrigger: { trigger: el, start: 'top 84%', once: true },
             }
           )
         }
@@ -292,7 +292,7 @@ export function EducationCertificates({
       }
       if (pendingCards.length) {
         ScrollTrigger.batch(pendingCards, {
-          start: 'top 74%',
+          start: 'top 85%',
           once: true,
           onEnter: (batch) => animateCardAndTags(batch),
         })

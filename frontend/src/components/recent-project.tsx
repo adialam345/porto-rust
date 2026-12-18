@@ -27,14 +27,14 @@ export function SafariDemo({ initialProjects }: { initialProjects?: ProjectItem[
     if (!containerRef.current || !cardRef.current) return
 
     const isMobileOrTouch = window.matchMedia('(max-width: 767px), (pointer: coarse)').matches
-    const triggerPct = isMobileOrTouch ? 0.72 : 0.92
+    const triggerPct = isMobileOrTouch ? 0.82 : 0.92
     // Animate in with gsap.from() only if still below the viewport so SSR content is never stuck hidden
     const alreadyVisible = containerRef.current.getBoundingClientRect().top < window.innerHeight * triggerPct
     if (!alreadyVisible) {
       const tl = gsap.timeline({
         scrollTrigger: {
           trigger: containerRef.current,
-          start: isMobileOrTouch ? 'top 72%' : 'top 88%',
+          start: isMobileOrTouch ? 'top 82%' : 'top 88%',
           once: true,
         },
         defaults: { ease: 'power3.out' }

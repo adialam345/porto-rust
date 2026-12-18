@@ -276,14 +276,14 @@ export function Projects({ initialProjects }: { initialProjects?: StoredProjectI
   useGSAP(() => {
     if (!sectionRef.current) return
     const isMobileOrTouch = window.matchMedia('(max-width: 767px), (pointer: coarse)').matches
-    const triggerPct = isMobileOrTouch ? 0.72 : 0.92
+    const triggerPct = isMobileOrTouch ? 0.82 : 0.92
     const alreadyVisible = sectionRef.current.getBoundingClientRect().top < window.innerHeight * triggerPct
     if (alreadyVisible) return
 
     const triggerConfig = {
       scrollTrigger: {
         trigger: sectionRef.current,
-        start: isMobileOrTouch ? 'top 72%' : 'top 88%',
+        start: isMobileOrTouch ? 'top 82%' : 'top 88%',
         once: true,
       },
     }

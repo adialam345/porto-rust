@@ -93,15 +93,13 @@ export function App() {
         const dx = targetRect.left + targetRect.width / 2 - (originRect.left + originRect.width / 2);
         const dy = homeEl.offsetHeight + targetCenterYInAbout - originCenterYInHome;
 
-        const isTouchOrSmall = window.matchMedia('(max-width: 767px), (pointer: coarse)').matches;
-
         morphCtx = gsap.context(() => {
           const tl = gsap.timeline({
             scrollTrigger: {
               trigger: '#about',
-              start: isTouchOrSmall ? 'top 98%' : 'top bottom',
-              end: isTouchOrSmall ? 'top 55%' : 'top 45%',
-              scrub: isTouchOrSmall ? 0.12 : 0.5,
+              start: 'top bottom',
+              end: 'top 45%',
+              scrub: 0.5,
             },
           });
 
@@ -113,7 +111,7 @@ export function App() {
               y: dy,
               scale,
               force3D: true,
-              ease: isTouchOrSmall ? 'none' : 'power2.inOut',
+              ease: 'power2.inOut',
               duration: 0.9,
             },
             0
@@ -135,9 +133,9 @@ export function App() {
                 opacity: 1,
                 scrollTrigger: {
                   trigger: '#about',
-                  start: isTouchOrSmall ? 'top 72%' : 'top 60%',
-                  end: isTouchOrSmall ? 'top 55%' : 'top 45%',
-                  scrub: true,
+                  start: 'top 60%',
+                  end: 'top 45%',
+                  scrub: 0.5,
                 },
               }
             );

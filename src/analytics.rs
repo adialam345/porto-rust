@@ -15,6 +15,7 @@ pub struct VisitRecord {
     pub path: String,
     pub ip_address: String,
     pub country: String,
+    pub city: String,
     pub referrer: String,
     pub user_agent: String,
     pub browser: String,
@@ -47,8 +48,10 @@ pub struct AnalyticsSummary {
     pub today_views: i64,
     pub bot_views: i64,
     pub top_country: String,
+    pub top_city: String,
     pub daily: Vec<DailyStat>,
     pub top_countries: Vec<CountStat>,
+    pub top_cities: Vec<CountStat>,
     pub top_referrers: Vec<CountStat>,
     pub top_browsers: Vec<CountStat>,
     pub top_devices: Vec<CountStat>,
@@ -97,6 +100,16 @@ pub fn extract_country(headers: &HeaderMap) -> String {
         }
         _ => "Unknown".to_string(),
     }
+}
+
+pub fn extract_city(headers: &HeaderMap) -> String {
+    let raw = header_str(headers, "cf-ipcity")
+        .or_else(|| header_str(headers, "cf-region"))
+        .unwrap_or("");
+    if raw.is_empty() {
+        return "Unknown".to_string();
+    }
+    raw.replace("%20", " ").trim().chars().take(120).collect()
 }
 
 pub fn extract_referrer(headers: &HeaderMap, site_url: &str) -> String {
@@ -241,6 +254,7 @@ pub fn spawn_record_visit(state: &AppState, path: &str, headers: &HeaderMap, pee
 
     let ip = extract_client_ip(headers, peer);
     let country = extract_country(headers);
+    let city = extract_city(headers);
     let referrer = extract_referrer(headers, &state.config.site_url);
     let ua_raw = header_str(headers, "user-agent").unwrap_or("").to_string();
     let parsed = parse_user_agent(&ua_raw);
@@ -258,14 +272,15 @@ pub fn spawn_record_visit(state: &AppState, path: &str, headers: &HeaderMap, pee
         if let Err(err) = sqlx::query(
             r#"
             INSERT INTO page_visits (
-                path, ip_address, country, referrer, user_agent,
+                path, ip_address, country, city, referrer, user_agent,
                 browser, os, device_type, is_bot, visitor_hash
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             "#,
         )
         .bind(path_owned)
         .bind(ip)
         .bind(country)
+        .bind(city)
         .bind(referrer)
         .bind(ua_trimmed)
         .bind(parsed.browser)
@@ -325,8 +340,10 @@ pub async fn get_analytics_summary(
             today_views: 0,
             bot_views: 0,
             top_country: "-".into(),
+            top_city: "-".into(),
             daily: vec![],
             top_countries: vec![],
+            top_cities: vec![],
             top_referrers: vec![],
             top_browsers: vec![],
             top_devices: vec![],
@@ -384,13 +401,20 @@ pub async fn get_analytics_summary(
         .first()
         .map(|c| c.label.clone())
         .unwrap_or_else(|| "-".to_string());
+    let top_cities = query_top_counts(pool, "city", &where_sql, 8).await?;
+    let top_city = top_cities
+        .iter()
+        .find(|c| c.label != "Unknown")
+        .or_else(|| top_cities.first())
+        .map(|c| c.label.clone())
+        .unwrap_or_else(|| "-".to_string());
     let top_referrers = query_top_counts(pool, "referrer", &where_sql, 8).await?;
     let top_browsers = query_top_counts(pool, "browser", &where_sql, 8).await?;
     let top_devices = query_top_counts(pool, "device_type", &where_sql, 6).await?;
 
     let recent_sql = format!(
         r#"
-        SELECT id, path, ip_address, country, referrer, user_agent, browser, os, device_type, is_bot,
+        SELECT id, path, ip_address, country, city, referrer, user_agent, browser, os, device_type, is_bot,
                COALESCE(CAST(UNIX_TIMESTAMP(created_at) AS SIGNED), 0) AS ts
         FROM page_visits
         WHERE {where_sql}
@@ -411,11 +435,18 @@ pub async fn get_analytics_summary(
                 .map(|dt| dt.to_rfc3339())
                 .unwrap_or_default();
             let is_bot_val: i8 = r.try_get("is_bot").unwrap_or(0);
+            let city_val = r
+                .try_get::<Option<String>, _>("city")
+                .ok()
+                .flatten()
+                .filter(|s| !s.is_empty())
+                .unwrap_or_else(|| "Unknown".to_string());
             VisitRecord {
                 id: r.try_get("id").unwrap_or(0),
                 path: r.try_get("path").unwrap_or_default(),
                 ip_address: r.try_get("ip_address").unwrap_or_default(),
                 country: r.try_get("country").unwrap_or_default(),
+                city: city_val,
                 referrer: r.try_get("referrer").unwrap_or_default(),
                 user_agent: r.try_get("user_agent").unwrap_or_default(),
                 browser: r.try_get("browser").unwrap_or_default(),
@@ -433,8 +464,10 @@ pub async fn get_analytics_summary(
         today_views,
         bot_views,
         top_country,
+        top_city,
         daily,
         top_countries,
+        top_cities,
         top_referrers,
         top_browsers,
         top_devices,

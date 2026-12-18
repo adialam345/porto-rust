@@ -15,6 +15,7 @@ interface VisitRecord {
   path: string;
   ipAddress: string;
   country: string;
+  city: string;
   referrer: string;
   userAgent: string;
   browser: string;
@@ -41,8 +42,10 @@ interface AnalyticsSummary {
   todayViews: number;
   botViews: number;
   topCountry: string;
+  topCity: string;
   daily: DailyStat[];
   topCountries: CountStat[];
+  topCities: CountStat[];
   topReferrers: CountStat[];
   topBrowsers: CountStat[];
   topDevices: CountStat[];
@@ -64,6 +67,24 @@ function formatVisitTime(iso: string): string {
   });
 }
 
+const regionNames =
+  typeof Intl !== 'undefined' && 'DisplayNames' in Intl
+    ? new Intl.DisplayNames(['id'], { type: 'region' })
+    : null;
+
+function formatCountryLabel(code: string): string {
+  if (!code || code === '-' || code === 'Unknown') return code || 'Unknown';
+  if (/^[A-Z]{2}$/.test(code) && regionNames) {
+    try {
+      const name = regionNames.of(code);
+      if (name && name !== code) return `${name} (${code})`;
+    } catch {
+      // Fallback to raw code
+    }
+  }
+  return code;
+}
+
 function formatReferrerLabel(ref: string): string {
   if (!ref || ref === 'Direct') return 'Direct';
   try {
@@ -79,10 +100,12 @@ function BreakdownCard({
   title,
   items,
   total,
+  formatLabel = formatReferrerLabel,
 }: {
   title: string;
   items: CountStat[];
   total: number;
+  formatLabel?: (label: string) => string;
 }) {
   return (
     <div className="bg-neutral-900/60 border border-white/10 rounded-2xl p-5">
@@ -97,7 +120,7 @@ function BreakdownCard({
               <div key={item.label} className="space-y-1">
                 <div className="flex items-center justify-between text-xs gap-2">
                   <span className="text-neutral-200 truncate" title={item.label}>
-                    {formatReferrerLabel(item.label)}
+                    {formatLabel(item.label)}
                   </span>
                   <span className="text-neutral-400 font-mono shrink-0">
                     {item.count} ({pct}%)
@@ -266,11 +289,13 @@ export function AdminAnalytics({
 
         <div className="bg-neutral-900/60 border border-white/10 rounded-2xl p-5">
           <div className="flex items-center justify-between text-neutral-400 text-xs mb-2">
-            <span>Negara Teratas</span>
+            <span>Lokasi Teratas</span>
             <Globe className="w-4 h-4 text-amber-400" />
           </div>
-          <p className="text-2xl sm:text-3xl font-bold font-mono">
-            {data?.topCountry || '-'}
+          <p className="text-lg sm:text-xl font-bold font-mono truncate" title={formatCountryLabel(data?.topCountry || '-')}>
+            {data?.topCity && data.topCity !== '-' && data.topCity !== 'Unknown'
+              ? `${data.topCity}, ${data.topCountry}`
+              : formatCountryLabel(data?.topCountry || '-')}
           </p>
           <p className="text-[11px] text-neutral-500 mt-1">
             Bot terdeteksi: {data?.botViews ?? 0}
@@ -321,12 +346,21 @@ export function AdminAnalytics({
       </div>
 
       {/* Breakdowns */}
-      <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid sm:grid-cols-2 gap-4">
         <BreakdownCard
           title="Negara"
           items={data?.topCountries ?? []}
           total={data?.totalViews ?? 0}
+          formatLabel={formatCountryLabel}
         />
+        <BreakdownCard
+          title="Kota"
+          items={data?.topCities ?? []}
+          total={data?.totalViews ?? 0}
+        />
+      </div>
+
+      <div className="grid sm:grid-cols-3 gap-4">
         <BreakdownCard
           title="Asal Trafik (Referrer)"
           items={data?.topReferrers ?? []}
@@ -361,7 +395,7 @@ export function AdminAnalytics({
               <tr>
                 <th className="px-4 py-3">Waktu</th>
                 <th className="px-4 py-3">IP Address</th>
-                <th className="px-4 py-3">Negara</th>
+                <th className="px-4 py-3">Negara &amp; Kota</th>
                 <th className="px-4 py-3">Perangkat / OS / Browser</th>
                 <th className="px-4 py-3">Referrer</th>
                 <th className="px-4 py-3">Tipe</th>
@@ -388,9 +422,14 @@ export function AdminAnalytics({
                       {v.ipAddress}
                     </td>
                     <td className="px-4 py-3 whitespace-nowrap">
-                      <span className="px-2 py-0.5 rounded bg-white/5 border border-white/10 font-mono text-neutral-200">
-                        {v.country || 'Unknown'}
-                      </span>
+                      <div className="flex items-center gap-2">
+                        <span className="px-2 py-0.5 rounded bg-white/5 border border-white/10 font-mono text-neutral-200">
+                          {formatCountryLabel(v.country || 'Unknown')}
+                        </span>
+                        {v.city && v.city !== 'Unknown' && (
+                          <span className="text-neutral-300 font-medium">{v.city}</span>
+                        )}
+                      </div>
                     </td>
                     <td className="px-4 py-3 text-neutral-300 whitespace-nowrap">
                       <span className="inline-flex items-center gap-1.5">

@@ -259,6 +259,7 @@ pub async fn init_database(pool: &MySqlPool) -> Result<(), String> {
             path VARCHAR(255) NOT NULL DEFAULT '/',
             ip_address VARCHAR(64) NOT NULL,
             country VARCHAR(16) NOT NULL DEFAULT '',
+            city VARCHAR(128) NOT NULL DEFAULT '',
             referrer VARCHAR(512) NOT NULL DEFAULT '',
             user_agent VARCHAR(512) NOT NULL DEFAULT '',
             browser VARCHAR(64) NOT NULL DEFAULT 'Other',
@@ -275,6 +276,8 @@ pub async fn init_database(pool: &MySqlPool) -> Result<(), String> {
     .execute(pool)
     .await
     .map_err(|e| format!("Failed creating page_visits table: {e}"))?;
+
+    try_alter(pool, "ALTER TABLE page_visits ADD COLUMN city VARCHAR(128) NOT NULL DEFAULT '' AFTER country").await;
 
     Ok(())
 }

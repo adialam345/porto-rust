@@ -736,13 +736,13 @@ export function EducationCertificates({
                   title={selectedCert.title}
                 />
               </div>
-            ) : (
+            ) : selectedCert ? (
               <img
-                src="/ponpes.png"
-                alt={selectedCert?.title || 'Certificate'}
+                src="/ponpes.webp"
+                alt={selectedCert.title || 'Certificate'}
                 className="max-h-[65vh] w-auto max-w-full object-contain rounded-xl shadow-2xl"
               />
-            )}
+            ) : null}
           </div>
 
           {/* Info Details */}

@@ -7,7 +7,10 @@ mod state;
 use std::net::SocketAddr;
 
 use axum::{
-    extract::DefaultBodyLimit,
+    extract::{DefaultBodyLimit, Request},
+    http::{header, HeaderValue},
+    middleware::{self, Next},
+    response::Response,
     routing::{get, post},
     Router,
 };
@@ -90,6 +93,7 @@ async fn main() {
         .nest_service("/uploads", ServeDir::new("public/uploads"))
         .fallback_service(ServeDir::new("public"))
         .with_state(app_state)
+        .layer(middleware::from_fn(static_cache_headers))
         .layer(DefaultBodyLimit::max(25 * 1024 * 1024))
         .layer(CompressionLayer::new())
         .layer(CorsLayer::permissive())
@@ -104,4 +108,34 @@ async fn main() {
         .await
         .expect("Failed to bind TCP listener");
     axum::serve(listener, app).await.expect("Server error");
+}
+
+async fn static_cache_headers(req: Request, next: Next) -> Response {
+    let path = req.uri().path().to_string();
+    let mut res = next.run(req).await;
+
+    if res.status().is_success() && !res.headers().contains_key(header::CACHE_CONTROL) {
+        let cache_value = if path.starts_with("/assets/") {
+            Some("public, max-age=31536000, immutable")
+        } else if path.starts_with("/uploads/")
+            || path.ends_with(".webp")
+            || path.ends_with(".png")
+            || path.ends_with(".jpg")
+            || path.ends_with(".jpeg")
+            || path.ends_with(".svg")
+            || path.ends_with(".pdf")
+            || path.ends_with(".woff2")
+        {
+            Some("public, max-age=2592000")
+        } else {
+            None
+        };
+
+        if let Some(val) = cache_value {
+            res.headers_mut()
+                .insert(header::CACHE_CONTROL, HeaderValue::from_static(val));
+        }
+    }
+
+    res
 }

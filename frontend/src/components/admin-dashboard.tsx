@@ -955,7 +955,7 @@ export function AdminDashboard() {
                   <div>
                     {/* Image Preview */}
                     <div className="relative aspect-video w-full rounded-xl overflow-hidden mb-4 border border-white/10 bg-neutral-950">
-                      <img src={proj.image || '/ponpes.png'} alt={proj.title} className={`w-full h-full object-cover pointer-events-none ${proj.isActive === false ? 'grayscale' : ''}`} />
+                      <img src={proj.image || '/ponpes.webp'} alt={proj.title} className={`w-full h-full object-cover pointer-events-none ${proj.isActive === false ? 'grayscale' : ''}`} />
                       <div className="absolute top-3 left-3 flex flex-wrap gap-1.5">
                         {proj.isFeatured && (
                           <div className="bg-amber-500 text-black font-bold text-[10px] uppercase px-3 py-1 rounded-full flex items-center gap-1 shadow-md">

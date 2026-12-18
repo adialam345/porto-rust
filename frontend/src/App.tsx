@@ -1,21 +1,36 @@
-import { useEffect } from 'react';
+import { lazy, Suspense, useEffect } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { SmoothScroll } from './components/smooth-scroll';
-import { ParticleBackground } from './components/particles';
 import { Hero } from './components/index';
 import { About } from './components/about';
-import { EducationCertificates } from './components/education-certificates';
-import { SafariDemo } from './components/recent-project';
-import { Projects } from './components/projects';
-import { Contact } from './components/contact';
-import { Footer } from './components/footer';
 import type {
   ProfileData,
   ProjectItem,
   EducationItem,
   CertificateItem,
 } from './lib/portfolio-store';
+
+const ParticleBackground = lazy(() =>
+  import('./components/particles').then((m) => ({ default: m.ParticleBackground }))
+);
+const EducationCertificates = lazy(() =>
+  import('./components/education-certificates').then((m) => ({
+    default: m.EducationCertificates,
+  }))
+);
+const SafariDemo = lazy(() =>
+  import('./components/recent-project').then((m) => ({ default: m.SafariDemo }))
+);
+const Projects = lazy(() =>
+  import('./components/projects').then((m) => ({ default: m.Projects }))
+);
+const Contact = lazy(() =>
+  import('./components/contact').then((m) => ({ default: m.Contact }))
+);
+const Footer = lazy(() =>
+  import('./components/footer').then((m) => ({ default: m.Footer }))
+);
 
 gsap.registerPlugin(ScrollTrigger);
 ScrollTrigger.config({ ignoreMobileResize: true });
@@ -169,17 +184,21 @@ export function App() {
     <>
       <SmoothScroll />
       <main>
-        <ParticleBackground />
+        <Suspense fallback={null}>
+          <ParticleBackground />
+        </Suspense>
         <Hero initialProfile={ssrData?.profile} />
         <About initialProfile={ssrData?.profile} />
-        <EducationCertificates
-          initialEducation={ssrData?.education}
-          initialCertificates={ssrData?.certificates}
-        />
-        <SafariDemo initialProjects={visibleProjects} />
-        <Projects initialProjects={visibleProjects} />
-        <Contact initialProfile={ssrData?.profile} />
-        <Footer />
+        <Suspense fallback={null}>
+          <EducationCertificates
+            initialEducation={ssrData?.education}
+            initialCertificates={ssrData?.certificates}
+          />
+          <SafariDemo initialProjects={visibleProjects} />
+          <Projects initialProjects={visibleProjects} />
+          <Contact initialProfile={ssrData?.profile} />
+          <Footer />
+        </Suspense>
       </main>
     </>
   );

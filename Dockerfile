@@ -25,3 +25,4 @@ COPY public /app/public
 RUN mkdir -p /app/public/uploads
 EXPOSE 4321
 CMD ["/app/porto-rust"]
+

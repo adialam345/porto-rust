@@ -61,7 +61,7 @@ export function Hero({ initialProfile }: { initialProfile?: ProfileData }) {
         .fromTo(badgeRef.current, { opacity: 0, y: -12 }, { opacity: 1, y: 0, duration: 0.4 })
         .fromTo(line1Ref.current, { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.5 }, '-=0.2')
         .fromTo(line2Ref.current, { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.5 }, '-=0.35')
-        .fromTo(bioRef.current, { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.45 }, '-=0.3')
+        .fromTo(bioRef.current, { opacity: 0.05, y: 14 }, { opacity: 1, y: 0, duration: 0.4 }, 0.05)
         .fromTo('.hero-cta-btn', { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.4, stagger: 0.06 }, '-=0.25')
         .fromTo(scrollHintRef.current, { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.35 }, '-=0.15')
     } else {
@@ -85,9 +85,9 @@ export function Hero({ initialProfile }: { initialProfile?: ProfileData }) {
         )
         .fromTo(
           bioRef.current,
-          { opacity: 0, y: 24 },
-          { opacity: 1, y: 0, duration: 0.65 },
-          '-=0.4'
+          { opacity: 0.05, y: 18 },
+          { opacity: 1, y: 0, duration: 0.55 },
+          0.1
         )
         .fromTo(
           '.hero-cta-btn',
@@ -239,7 +239,7 @@ export function Hero({ initialProfile }: { initialProfile?: ProfileData }) {
           {/* Bio */}
           <p
             ref={bioRef}
-            className="opacity-0 mt-6 text-sm sm:text-base md:text-xl text-neutral-300 max-w-2xl leading-relaxed text-balance px-2"
+            className="mt-6 text-sm sm:text-base md:text-xl text-neutral-300 max-w-2xl leading-relaxed text-balance px-2"
           >
             {profile.heroBio}
           </p>

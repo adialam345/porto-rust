@@ -72,15 +72,16 @@ pub async fn llms_txt(State(state): State<AppState>) -> Response {
         desc.to_string(),
         String::new(),
         "## Canonical URLs".to_string(),
-        format!("- Portfolio: {base_url}/"),
-        format!("- CV (PDF): {cv_full}"),
-        format!("- GitHub: {}", profile.github_url),
-        format!("- Email: {}", profile.email),
+        format!("- [Portfolio]({base_url}/): Main portfolio website of {}.", profile.name),
+        format!("- [CV (PDF)]({cv_full}): Downloadable resume and curriculum vitae."),
+        format!("- [GitHub]({}): Open-source repositories and software projects.", profile.github_url),
+        format!("- [LinkedIn]({}): Professional profile and work history.", profile.linkedin_url),
+        format!("- [Email](mailto:{}): Direct email contact ({}).", profile.email, profile.email),
     ];
 
     if let Some(wa) = &profile.whatsapp_url {
         if !wa.is_empty() {
-            lines.push(format!("- WhatsApp: {wa}"));
+            lines.push(format!("- [WhatsApp]({wa}): Direct messaging contact."));
         }
     }
 
@@ -111,9 +112,20 @@ pub async fn llms_txt(State(state): State<AppState>) -> Response {
         } else {
             format!(" | Skills: {}", cert.skills.join(", "))
         };
+        let title_md = match cert.credential_url.as_deref().filter(|s| !s.is_empty()) {
+            Some(url) => {
+                let full_url = if url.starts_with("http") {
+                    url.to_string()
+                } else {
+                    format!("{base_url}{url}")
+                };
+                format!("[{}]({full_url})", cert.title)
+            }
+            None => cert.title.clone(),
+        };
         lines.push(format!(
             "- **{}** — {} ({}){}",
-            cert.title, cert.issuer, cert.issue_date, skills
+            title_md, cert.issuer, cert.issue_date, skills
         ));
     }
 
@@ -121,12 +133,14 @@ pub async fn llms_txt(State(state): State<AppState>) -> Response {
     lines.push("## Projects".to_string());
     for proj in data.projects.iter().filter(|p| p.is_active) {
         let feat = if proj.is_featured { " [Featured]" } else { "" };
-        let mut entry = format!("- **{}**{}\n  {}", proj.title, feat, proj.description);
+        let title_md = if proj.link.is_empty() {
+            proj.title.clone()
+        } else {
+            format!("[{}]({})", proj.title, proj.link)
+        };
+        let mut entry = format!("- **{}**{}\n  {}", title_md, feat, proj.description);
         if !proj.tags.is_empty() {
             entry.push_str(&format!("\n  Tech Stack: {}", proj.tags.join(", ")));
-        }
-        if !proj.link.is_empty() {
-            entry.push_str(&format!("\n  Link: {}", proj.link));
         }
         lines.push(entry);
     }

@@ -199,10 +199,11 @@ export function EducationCertificates({
     const cardTitleEls = sectionRef.current.querySelectorAll('.edu-card-title')
     const skillTags = sectionRef.current.querySelectorAll('.skill-tag')
 
+    const revealThreshold = isMobileOrTouch ? 0.7 : 1.05
     const revealVisibleNow = (el: Element | null) =>
-      Boolean(el && el.getBoundingClientRect().top < window.innerHeight * 1.05)
+      Boolean(el && el.getBoundingClientRect().top < window.innerHeight * revealThreshold)
 
-    // On mobile/touch: smooth GPU-friendly transforms (no SplitText char-splitting or backdrop blur stalls)
+    // On mobile/touch: trigger closer to middle of screen with smooth GPU transforms
     if (isMobileOrTouch) {
 
       const headerEls = [labelRef.current, headingRef.current, subRef.current, tabsRef.current]
@@ -210,7 +211,7 @@ export function EducationCertificates({
         gsap.fromTo(
           headerEls,
           { opacity: 0, y: 14 },
-          { opacity: 1, y: 0, duration: 0.35, stagger: 0.04, ease: 'power3.out' }
+          { opacity: 1, y: 0, duration: 0.45, stagger: 0.05, ease: 'power3.out' }
         )
       } else {
         gsap.fromTo(
@@ -219,12 +220,12 @@ export function EducationCertificates({
           {
             opacity: 1,
             y: 0,
-            duration: 0.35,
-            stagger: 0.04,
+            duration: 0.45,
+            stagger: 0.05,
             ease: 'power3.out',
             scrollTrigger: {
               trigger: sectionRef.current,
-              start: 'top 102%',
+              start: 'top 70%',
               once: true,
             },
           }
@@ -233,7 +234,7 @@ export function EducationCertificates({
 
       h3Els.forEach((el) => {
         if (revealVisibleNow(el)) {
-          gsap.fromTo(el, { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.3, ease: 'power3.out' })
+          gsap.fromTo(el, { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.35, ease: 'power3.out' })
         } else {
           gsap.fromTo(
             el,
@@ -241,9 +242,9 @@ export function EducationCertificates({
             {
               opacity: 1,
               y: 0,
-              duration: 0.3,
+              duration: 0.35,
               ease: 'power3.out',
-              scrollTrigger: { trigger: el, start: 'top 102%', once: true },
+              scrollTrigger: { trigger: el, start: 'top 72%', once: true },
             }
           )
         }
@@ -291,7 +292,7 @@ export function EducationCertificates({
       }
       if (pendingCards.length) {
         ScrollTrigger.batch(pendingCards, {
-          start: 'top 104%',
+          start: 'top 74%',
           once: true,
           onEnter: (batch) => animateCardAndTags(batch),
         })

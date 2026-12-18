@@ -275,10 +275,18 @@ export function Projects({ initialProjects }: { initialProjects?: StoredProjectI
   // ── Heading scroll entrance (animate from() only when still below viewport) ─
   useGSAP(() => {
     if (!sectionRef.current) return
-    const alreadyVisible = sectionRef.current.getBoundingClientRect().top < window.innerHeight * 0.98
+    const isMobileOrTouch = window.matchMedia('(max-width: 767px), (pointer: coarse)').matches
+    const triggerPct = isMobileOrTouch ? 0.72 : 0.92
+    const alreadyVisible = sectionRef.current.getBoundingClientRect().top < window.innerHeight * triggerPct
     if (alreadyVisible) return
 
-    const triggerConfig = { scrollTrigger: { trigger: sectionRef.current, start: 'top 98%', once: true } }
+    const triggerConfig = {
+      scrollTrigger: {
+        trigger: sectionRef.current,
+        start: isMobileOrTouch ? 'top 72%' : 'top 88%',
+        once: true,
+      },
+    }
     gsap.from('.proj-label, .proj-heading, .proj-sub', {
       opacity: 0, y: 18, duration: 0.4, ease: 'power3.out', stagger: 0.05, ...triggerConfig,
     })

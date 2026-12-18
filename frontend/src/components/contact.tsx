@@ -51,7 +51,7 @@ export function Contact({ initialProfile }: { initialProfile?: ProfileData }) {
           scale: 1,
           duration: 0.6,
           ease: 'power2.out',
-          scrollTrigger: { trigger: sectionRef.current, start: 'top 95%', once: true },
+          scrollTrigger: { trigger: sectionRef.current, start: 'top 75%', once: true },
         }
       )
 
@@ -61,7 +61,7 @@ export function Contact({ initialProfile }: { initialProfile?: ProfileData }) {
       const tl = gsap.timeline({
         scrollTrigger: {
           trigger: headingRef.current || sectionRef.current,
-          start: 'top 90%',
+          start: 'top 68%',
           once: true,
         },
         defaults: { ease: 'power3.out' },

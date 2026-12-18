@@ -37,71 +37,62 @@ function SplitText({ text, className }: { text: string; className?: string }) {
 
 export function Hero({ initialProfile }: { initialProfile?: ProfileData }) {
   const { profile } = usePortfolioData(initialProfile ? { profile: initialProfile } : undefined)
-  const pinRef        = useRef<HTMLDivElement>(null)
-  const containerRef  = useRef<HTMLDivElement>(null)
-  const badgeRef      = useRef<HTMLDivElement>(null)
-  const line1Ref      = useRef<HTMLSpanElement>(null)
-  const line2Ref      = useRef<HTMLSpanElement>(null)
-  const roleWordRef   = useRef<HTMLSpanElement>(null)
-  const bioRef        = useRef<HTMLParagraphElement>(null)
-  const ctaBtnsRef    = useRef<HTMLDivElement>(null)
-  const scrollHintRef = useRef<HTMLDivElement>(null)
-  const roleIndex     = useRef(0)
+  const pinRef              = useRef<HTMLDivElement>(null)
+  const containerRef        = useRef<HTMLDivElement>(null)
+  const badgeRef            = useRef<HTMLDivElement>(null)
+  const badgeScrollRef      = useRef<HTMLDivElement>(null)
+  const line1Ref            = useRef<HTMLSpanElement>(null)
+  const line2Ref            = useRef<HTMLSpanElement>(null)
+  const roleWordRef         = useRef<HTMLSpanElement>(null)
+  const bioRef              = useRef<HTMLParagraphElement>(null)
+  const bioScrollRef        = useRef<HTMLDivElement>(null)
+  const ctaBtnsRef          = useRef<HTMLDivElement>(null)
+  const scrollHintRef       = useRef<HTMLDivElement>(null)
+  const scrollHintScrollRef = useRef<HTMLDivElement>(null)
+  const roleIndex           = useRef(0)
 
   useGSAP(() => {
     if (!containerRef.current || !pinRef.current) return
 
-    // ── 1. Cinematic Entrance + Pinned Scrub Timeline ──────────────────────
-    const isMobileOrTouch = window.matchMedia('(max-width: 767px), (pointer: coarse)').matches
+    // ── 1. Unified Cinematic Entrance (Desktop & Mobile) ──────────────────
     const master = gsap.timeline({ defaults: { ease: 'power4.out' } })
 
-    if (isMobileOrTouch) {
-      // Lightweight line-level entrance on mobile (avoids 35+ char transforms at t=0)
-      master
-        .fromTo(badgeRef.current, { opacity: 0, y: -12 }, { opacity: 1, y: 0, duration: 0.4 })
-        .fromTo(line1Ref.current, { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.5 }, '-=0.2')
-        .fromTo(line2Ref.current, { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.5 }, '-=0.35')
-        .fromTo(bioRef.current, { opacity: 0.05, y: 14 }, { opacity: 1, y: 0, duration: 0.4 }, 0.05)
-        .fromTo('.hero-cta-btn', { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.4, stagger: 0.06 }, '-=0.25')
-        .fromTo(scrollHintRef.current, { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.35 }, '-=0.15')
-    } else {
-      master
-        .fromTo(
-          badgeRef.current,
-          { opacity: 0, y: -16, scale: 0.85 },
-          { opacity: 1, y: 0, scale: 1, duration: 0.65 }
-        )
-        .fromTo(
-          '.hero-line1 .split-char',
-          { opacity: 0, y: 80, skewX: -12, scale: 0.85 },
-          { opacity: 1, y: 0, skewX: 0, scale: 1, duration: 0.8, stagger: { each: 0.04, from: 'start' } },
-          '-=0.2'
-        )
-        .fromTo(
-          '.hero-line2 .split-char',
-          { opacity: 0, y: 80, skewX: -10, scale: 0.85 },
-          { opacity: 1, y: 0, skewX: 0, scale: 1, duration: 0.75, stagger: { each: 0.025, from: 'start' } },
-          '-=0.55'
-        )
-        .fromTo(
-          bioRef.current,
-          { opacity: 0.05, y: 18 },
-          { opacity: 1, y: 0, duration: 0.55 },
-          0.1
-        )
-        .fromTo(
-          '.hero-cta-btn',
-          { opacity: 0, y: 22, scale: 0.92 },
-          { opacity: 1, y: 0, scale: 1, duration: 0.55, stagger: 0.1 },
-          '-=0.4'
-        )
-        .fromTo(
-          scrollHintRef.current,
-          { opacity: 0, y: 10 },
-          { opacity: 1, y: 0, duration: 0.5 },
-          '-=0.2'
-        )
-    }
+    master
+      .fromTo(
+        badgeRef.current,
+        { opacity: 0, y: -16, scale: 0.85 },
+        { opacity: 1, y: 0, scale: 1, duration: 0.65 }
+      )
+      .fromTo(
+        '.hero-line1 .split-char',
+        { opacity: 0, y: 80, skewX: -12, scale: 0.85 },
+        { opacity: 1, y: 0, skewX: 0, scale: 1, duration: 0.8, stagger: { each: 0.04, from: 'start' } },
+        '-=0.2'
+      )
+      .fromTo(
+        '.hero-line2 .split-char',
+        { opacity: 0, y: 80, skewX: -10, scale: 0.85 },
+        { opacity: 1, y: 0, skewX: 0, scale: 1, duration: 0.75, stagger: { each: 0.025, from: 'start' } },
+        '-=0.55'
+      )
+      .fromTo(
+        bioRef.current,
+        { opacity: 0.05, y: 18 },
+        { opacity: 1, y: 0, duration: 0.55 },
+        0.1
+      )
+      .fromTo(
+        '.hero-cta-btn',
+        { opacity: 0, y: 22, scale: 0.92 },
+        { opacity: 1, y: 0, scale: 1, duration: 0.55, stagger: 0.1 },
+        '-=0.4'
+      )
+      .fromTo(
+        scrollHintRef.current,
+        { opacity: 0, y: 10 },
+        { opacity: 1, y: 0, duration: 0.5 },
+        '-=0.2'
+      )
 
     // ── 2. Scroll-hint bounce loop ────────────────────────────────────────
     gsap.to(scrollHintRef.current, {
@@ -113,47 +104,29 @@ export function Hero({ initialProfile }: { initialProfile?: ProfileData }) {
       delay: 2.5,
     })
 
-    // ── 3. Pinned Section Scrub Transition (desktop) / Natural Scroll Fade (mobile) ──
-    const mm = gsap.matchMedia()
-
-    mm.add('(min-width: 768px) and (pointer: fine)', () => {
-      gsap.timeline({
-        scrollTrigger: {
-          trigger: pinRef.current,
-          start: 'top top',
-          end: '+=70%',
-          pin: true,
-          pinSpacing: true,
-          scrub: 1,
-        },
-      })
+    // ── 3. Unified Pinned Section Scrub Transition (Desktop & Mobile) ─────
+    gsap.timeline({
+      scrollTrigger: {
+        trigger: pinRef.current,
+        start: 'top top',
+        end: '+=70%',
+        pin: true,
+        pinSpacing: true,
+        scrub: 1,
+      },
+    })
       .to('.wavy-canvas', { opacity: 0.2 }, 0)
-      .to(badgeRef.current, { y: -30, opacity: 0, scale: 0.9 }, 0)
+      .to(badgeScrollRef.current, { y: -30, opacity: 0, scale: 0.9 }, 0)
       .to(line1Ref.current, { y: -60, scale: 1.08, opacity: 0.3, skewX: -6 }, 0)
       .to(line2Ref.current, { y: -60, scale: 1.08, opacity: 0.3, skewX: 6 }, 0)
-      .to(bioRef.current, { y: -40, opacity: 0 }, 0)
+      .to(bioScrollRef.current, { y: -40, opacity: 0 }, 0)
       .to(ctaBtnsRef.current, { y: -30, opacity: 0, scale: 0.9 }, 0)
-      .to(scrollHintRef.current, { opacity: 0 }, 0)
-    })
-
-    mm.add('(max-width: 767px), (pointer: coarse)', () => {
-      gsap.timeline({
-        scrollTrigger: {
-          trigger: pinRef.current,
-          start: 'top top',
-          end: 'bottom top',
-          scrub: 0.3,
-        },
-      })
-      .to('.wavy-canvas', { opacity: 0.25 }, 0)
-      .to(scrollHintRef.current, { opacity: 0 }, 0)
-    })
+      .to(scrollHintScrollRef.current, { opacity: 0 }, 0)
 
     document.documentElement.dataset.heroHydrated = 'true'
     window.dispatchEvent(new Event('portfolio:hero-hydrated'))
 
     return () => {
-      mm.revert()
       delete document.documentElement.dataset.heroHydrated
     }
   }, { scope: pinRef })
@@ -198,12 +171,14 @@ export function Hero({ initialProfile }: { initialProfile?: ProfileData }) {
         <div className="max-w-5xl mx-auto flex flex-col items-center w-full">
 
           {/* Badge */}
-          <div
-            ref={badgeRef}
-            className="opacity-0 mb-6 sm:mb-8 inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full border border-white/15 bg-white/10 md:bg-white/5 md:backdrop-blur-md text-xs sm:text-sm text-neutral-300 font-mono tracking-wide"
-          >
-            <span className="w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399] animate-pulse" />
-            Available for new projects
+          <div ref={badgeScrollRef}>
+            <div
+              ref={badgeRef}
+              className="opacity-0 mb-6 sm:mb-8 inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full border border-white/15 bg-white/10 md:bg-white/5 md:backdrop-blur-md text-xs sm:text-sm text-neutral-300 font-mono tracking-wide"
+            >
+              <span className="w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399] animate-pulse" />
+              Available for new projects
+            </div>
           </div>
 
           <h1 className="w-full flex flex-col items-center">
@@ -237,12 +212,14 @@ export function Hero({ initialProfile }: { initialProfile?: ProfileData }) {
           <div className="mt-6 sm:mt-8 w-16 h-px bg-gradient-to-r from-transparent via-white/30 to-transparent" />
 
           {/* Bio */}
-          <p
-            ref={bioRef}
-            className="mt-6 text-sm sm:text-base md:text-xl text-neutral-300 max-w-2xl leading-relaxed text-balance px-2"
-          >
-            {profile.heroBio}
-          </p>
+          <div ref={bioScrollRef}>
+            <p
+              ref={bioRef}
+              className="mt-6 text-sm sm:text-base md:text-xl text-neutral-300 max-w-2xl leading-relaxed text-balance px-2"
+            >
+              {profile.heroBio}
+            </p>
+          </div>
 
           {/* CTAs */}
           <div ref={ctaBtnsRef} className="mt-9 sm:mt-10 flex flex-col sm:flex-row items-center gap-3 sm:gap-4 w-full sm:w-auto px-4">
@@ -269,9 +246,11 @@ export function Hero({ initialProfile }: { initialProfile?: ProfileData }) {
           </div>
 
           {/* Scroll hint */}
-          <div ref={scrollHintRef} className="opacity-0 mt-12 sm:mt-16 flex flex-col items-center gap-2 relative z-10">
-            <span className="text-[10px] uppercase tracking-[0.3em] text-neutral-500 font-mono">Scroll</span>
-            <div className="w-px h-10 bg-gradient-to-b from-neutral-500 to-transparent" />
+          <div ref={scrollHintScrollRef}>
+            <div ref={scrollHintRef} className="opacity-0 mt-12 sm:mt-16 flex flex-col items-center gap-2 relative z-10">
+              <span className="text-[10px] uppercase tracking-[0.3em] text-neutral-500 font-mono">Scroll</span>
+              <div className="w-px h-10 bg-gradient-to-b from-neutral-500 to-transparent" />
+            </div>
           </div>
 
           {/* GSAP Shared Morph Origin — centered with flex so GSAP transform never conflicts with translate-x-1/2 */}

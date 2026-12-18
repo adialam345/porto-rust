@@ -1,0 +1,7 @@
+/target
+/dist
+/frontend/node_modules
+/public/uploads
+.env
+*.log
+

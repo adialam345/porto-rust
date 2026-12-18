@@ -184,21 +184,27 @@ export function App() {
     <>
       <SmoothScroll />
       <main>
-        <Suspense fallback={null}>
-          <ParticleBackground />
-        </Suspense>
-        <Hero initialProfile={ssrData?.profile} />
+        <div>
+          <Suspense fallback={null}>
+            <ParticleBackground />
+          </Suspense>
+        </div>
+        <div>
+          <Hero initialProfile={ssrData?.profile} />
+        </div>
         <About initialProfile={ssrData?.profile} />
-        <Suspense fallback={null}>
-          <EducationCertificates
-            initialEducation={ssrData?.education}
-            initialCertificates={ssrData?.certificates}
-          />
-          <SafariDemo initialProjects={visibleProjects} />
-          <Projects initialProjects={visibleProjects} />
-          <Contact initialProfile={ssrData?.profile} />
-          <Footer />
-        </Suspense>
+        <div>
+          <Suspense fallback={null}>
+            <EducationCertificates
+              initialEducation={ssrData?.education}
+              initialCertificates={ssrData?.certificates}
+            />
+            <SafariDemo initialProjects={visibleProjects} />
+            <Projects initialProjects={visibleProjects} />
+            <Contact initialProfile={ssrData?.profile} />
+            <Footer />
+          </Suspense>
+        </div>
       </main>
     </>
   );

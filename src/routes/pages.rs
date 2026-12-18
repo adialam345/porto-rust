@@ -160,29 +160,12 @@ pub async fn home_page(State(state): State<AppState>) -> Response {
     let all_skills = normalize_seo_terms(raw_terms);
     let keywords_str = all_skills.join(", ");
 
-    let featured = visible_projects
-        .iter()
-        .find(|p| p.is_featured)
-        .or_else(|| visible_projects.first());
-
-    let mut preload_set = HashSet::new();
-    let mut preload_images = Vec::new();
-    let mut push_preload = |img: &str| {
-        if !img.is_empty() && preload_set.insert(img.to_string()) {
-            preload_images.push(img.to_string());
-        }
-    };
-    push_preload(if profile.profile_image.is_empty() {
+    let profile_img_url = if profile.profile_image.is_empty() {
         "/profile.webp"
     } else {
         &profile.profile_image
-    });
-    if let Some(feat) = featured {
-        push_preload(if feat.image.is_empty() { "/ponpes.webp" } else { &feat.image });
-    }
-    for p in visible_projects.iter().take(6) {
-        push_preload(&p.image);
-    }
+    };
+    let preload_images = vec![profile_img_url.to_string()];
 
     let same_as: Vec<String> = [Some(&profile.github_url), profile.whatsapp_url.as_ref()]
         .into_iter()

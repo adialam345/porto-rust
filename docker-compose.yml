@@ -1,0 +1,12 @@
+services:
+  porto-rust:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: porto-rust
+    restart: unless-stopped
+    network_mode: host
+    env_file:
+      - .env
+    volumes:
+      - ./uploads:/app/public/uploads

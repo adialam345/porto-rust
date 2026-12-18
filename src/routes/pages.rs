@@ -48,7 +48,17 @@ fn normalize_seo_terms(raw_items: Vec<String>) -> Vec<String> {
         } else if cleaned.eq_ignore_ascii_case("iot") {
             cleaned = "IoT".into();
         } else if cleaned.to_lowercase().contains("ybersecurity") {
-            cleaned = cleaned.replace("ybersecurity", "Cybersecurity");
+            cleaned = cleaned
+                .split_whitespace()
+                .map(|w| {
+                    if w.eq_ignore_ascii_case("ybersecurity") {
+                        "Cybersecurity"
+                    } else {
+                        w
+                    }
+                })
+                .collect::<Vec<_>>()
+                .join(" ");
         }
 
         if cleaned.is_empty() {

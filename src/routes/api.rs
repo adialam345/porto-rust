@@ -692,3 +692,36 @@ pub async fn reset_db(State(state): State<AppState>) -> Response {
     )
         .into_response()
 }
+
+// ── Analytics ────────────────────────────────────────────────────────────────
+
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct AnalyticsQuery {
+    pub range: Option<String>,
+    pub include_bots: Option<bool>,
+}
+
+pub async fn get_analytics(
+    State(state): State<AppState>,
+    Query(query): Query<AnalyticsQuery>,
+) -> Response {
+    let range = query.range.as_deref().unwrap_or("7d");
+    let include_bots = query.include_bots.unwrap_or(false);
+
+    match crate::analytics::get_analytics_summary(&state, range, include_bots).await {
+        Ok(summary) => (StatusCode::OK, Json(summary)).into_response(),
+        Err(err) => json_err(StatusCode::INTERNAL_SERVER_ERROR, err),
+    }
+}
+
+pub async fn delete_analytics(State(state): State<AppState>) -> Response {
+    match crate::analytics::clear_analytics(&state).await {
+        Ok(()) => (
+            StatusCode::OK,
+            Json(json!({ "success": true, "message": "Analytics logs cleared" })),
+        )
+            .into_response(),
+        Err(err) => json_err(StatusCode::INTERNAL_SERVER_ERROR, err),
+    }
+}

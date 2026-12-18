@@ -1,12 +1,14 @@
 use std::collections::HashSet;
+use std::net::SocketAddr;
 
 use axum::{
-    extract::State,
-    http::{header, StatusCode},
+    extract::{ConnectInfo, State},
+    http::{header, HeaderMap, StatusCode},
     response::{Html, IntoResponse, Response},
 };
 use serde_json::json;
 
+use crate::analytics::spawn_record_visit;
 use crate::db::get_portfolio_data;
 use crate::state::AppState;
 
@@ -73,7 +75,12 @@ fn normalize_seo_terms(raw_items: Vec<String>) -> Vec<String> {
     result
 }
 
-pub async fn home_page(State(state): State<AppState>) -> Response {
+pub async fn home_page(
+    State(state): State<AppState>,
+    ConnectInfo(peer_addr): ConnectInfo<SocketAddr>,
+    headers: HeaderMap,
+) -> Response {
+    spawn_record_visit(&state, "/", &headers, peer_addr);
     let data = get_portfolio_data(&state).await;
     let site_origin = &state.config.site_url;
     let profile = &data.profile;

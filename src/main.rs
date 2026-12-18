@@ -1,3 +1,4 @@
+mod analytics;
 mod config;
 mod db;
 mod models;
@@ -89,6 +90,10 @@ async fn main() {
         )
         .route("/api/upload", post(routes::api::upload_file))
         .route("/api/reset", post(routes::api::reset_db))
+        .route(
+            "/api/analytics",
+            get(routes::api::get_analytics).delete(routes::api::delete_analytics),
+        )
         .nest_service("/assets", ServeDir::new("dist/assets"))
         .nest_service("/uploads", ServeDir::new("public/uploads"))
         .fallback_service(ServeDir::new("public"))
@@ -107,7 +112,12 @@ async fn main() {
     let listener = tokio::net::TcpListener::bind(addr)
         .await
         .expect("Failed to bind TCP listener");
-    axum::serve(listener, app).await.expect("Server error");
+    axum::serve(
+        listener,
+        app.into_make_service_with_connect_info::<SocketAddr>(),
+    )
+    .await
+    .expect("Server error");
 }
 
 async fn static_cache_headers(req: Request, next: Next) -> Response {

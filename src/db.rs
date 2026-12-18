@@ -252,6 +252,30 @@ pub async fn init_database(pool: &MySqlPool) -> Result<(), String> {
         }
     }
 
+    sqlx::query(
+        r#"
+        CREATE TABLE IF NOT EXISTS page_visits (
+            id BIGINT AUTO_INCREMENT PRIMARY KEY,
+            path VARCHAR(255) NOT NULL DEFAULT '/',
+            ip_address VARCHAR(64) NOT NULL,
+            country VARCHAR(16) NOT NULL DEFAULT '',
+            referrer VARCHAR(512) NOT NULL DEFAULT '',
+            user_agent VARCHAR(512) NOT NULL DEFAULT '',
+            browser VARCHAR(64) NOT NULL DEFAULT 'Other',
+            os VARCHAR(64) NOT NULL DEFAULT 'Other',
+            device_type VARCHAR(32) NOT NULL DEFAULT 'Desktop',
+            is_bot TINYINT(1) NOT NULL DEFAULT 0,
+            visitor_hash VARCHAR(64) NOT NULL,
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+            INDEX idx_page_visits_created (created_at),
+            INDEX idx_page_visits_hash (visitor_hash)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+        "#,
+    )
+    .execute(pool)
+    .await
+    .map_err(|e| format!("Failed creating page_visits table: {e}"))?;
+
     Ok(())
 }
 

@@ -3,8 +3,9 @@ import {
   Plus, Edit, Trash2, Star, Save, RotateCcw, Download, Upload, 
   Lock, LogOut, ArrowLeft, CheckCircle2, ShieldCheck, LayoutGrid, 
   User, Link as LinkIcon, ExternalLink, Image as ImageIcon,
-  ChevronUp, ChevronDown, GripVertical, GraduationCap, Award, FileText, Globe, Eye, EyeOff
+  ChevronUp, ChevronDown, GripVertical, GraduationCap, Award, FileText, Globe, Eye, EyeOff, BarChart3
 } from 'lucide-react';
+import { AdminAnalytics } from './admin-analytics';
 import { 
   ProjectItem, ProfileData, EducationItem, CertificateItem,
   getStoredProjects, saveProjects, 
@@ -20,7 +21,7 @@ export function AdminDashboard() {
   const [passwordInput, setPasswordInput] = useState('');
   const [authError, setAuthError] = useState('');
 
-  const [activeTab, setActiveTab] = useState<'projects' | 'education' | 'certificates' | 'profile' | 'socials' | 'backup'>('projects');
+  const [activeTab, setActiveTab] = useState<'projects' | 'education' | 'certificates' | 'profile' | 'socials' | 'analytics' | 'backup'>('projects');
   
   // Data State
   const [projectsList, setProjectsList] = useState<ProjectItem[]>([]);
@@ -883,6 +884,16 @@ export function AdminDashboard() {
             <LinkIcon className="w-4 h-4" /> Link & Kontak
           </button>
           <button
+            onClick={() => setActiveTab('analytics')}
+            className={`flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-medium transition-all whitespace-nowrap ${
+              activeTab === 'analytics'
+                ? 'bg-white text-black font-semibold shadow-lg'
+                : 'bg-white/5 border border-white/10 text-neutral-400 hover:bg-white/10 hover:text-white'
+            }`}
+          >
+            <BarChart3 className="w-4 h-4" /> Analytics
+          </button>
+          <button
             onClick={() => setActiveTab('backup')}
             className={`flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-medium transition-all whitespace-nowrap ${
               activeTab === 'backup'
@@ -1506,6 +1517,10 @@ export function AdminDashboard() {
         )}
 
         {/* TAB 4: BACKUP & IMPORT */}
+        {activeTab === 'analytics' && (
+          <AdminAnalytics showToast={showToast} />
+        )}
+
         {activeTab === 'backup' && (
           <div className="max-w-3xl space-y-6">
             <div className="border-b border-white/10 pb-4">
